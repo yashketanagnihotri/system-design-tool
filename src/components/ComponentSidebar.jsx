@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { componentCategories } from '../componentData';
 
@@ -34,31 +33,25 @@ const ComponentSidebar = () => {
     })).filter(category => category.components.length > 0);
 
     return (
-        <motion.div
-            className="glass"
-            initial={{ x: -300 }}
-            animate={{ x: 0 }}
-            transition={{ type: 'spring', stiffness: 100 }}
+        <div
             style={{
-                width: '300px',
-                borderRight: '1px solid rgba(255, 255, 255, 0.1)',
+                width: '280px',
+                background: 'white',
+                borderRight: '1px solid var(--color-border)',
                 display: 'flex',
                 flexDirection: 'column',
-                position: 'relative',
-                zIndex: 10,
+                boxShadow: 'var(--shadow-sm)',
             }}
         >
             <div style={{
                 padding: 'var(--spacing-lg)',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                borderBottom: '1px solid var(--color-border)',
             }}>
                 <h2 style={{
                     fontSize: 'var(--font-size-lg)',
                     fontWeight: 600,
                     marginBottom: 'var(--spacing-md)',
-                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
+                    color: 'var(--color-text-primary)',
                 }}>
                     Components
                 </h2>
@@ -67,10 +60,6 @@ const ComponentSidebar = () => {
                     placeholder="Search components..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    style={{
-                        width: '100%',
-                        padding: 'var(--spacing-sm) var(--spacing-md)',
-                    }}
                 />
             </div>
 
@@ -80,113 +69,78 @@ const ComponentSidebar = () => {
                 padding: 'var(--spacing-md)',
             }}>
                 {filteredCategories.map((category) => (
-                    <motion.div
+                    <div
                         key={category.name}
-                        style={{ marginBottom: 'var(--spacing-lg)' }}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3 }}
+                        style={{ marginBottom: 'var(--spacing-md)' }}
                     >
-                        <motion.button
+                        <button
                             onClick={() => toggleCategory(category.name)}
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
                             style={{
                                 width: '100%',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
-                                padding: 'var(--spacing-sm) var(--spacing-md)',
-                                background: 'rgba(255, 255, 255, 0.05)',
-                                border: '1px solid rgba(255, 255, 255, 0.1)',
+                                padding: 'var(--spacing-sm)',
+                                background: 'var(--color-bg-secondary)',
+                                border: '1px solid var(--color-border)',
                                 borderRadius: 'var(--radius-md)',
-                                color: 'var(--text-primary)',
+                                color: 'var(--color-text-primary)',
                                 cursor: 'pointer',
                                 fontWeight: 600,
                                 fontSize: 'var(--font-size-sm)',
-                                marginBottom: 'var(--spacing-sm)',
-                                transition: 'all var(--transition-base)',
+                                marginBottom: 'var(--spacing-xs)',
                             }}
                         >
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
-                                <span style={{
-                                    width: '10px',
-                                    height: '10px',
-                                    borderRadius: '50%',
-                                    background: category.color,
-                                    boxShadow: `0 0 10px ${category.color}`,
-                                }}></span>
-                                {category.name}
-                            </span>
+                            <span>{category.name}</span>
                             <span style={{
                                 transform: expandedCategories[category.name] ? 'rotate(180deg)' : 'rotate(0deg)',
-                                transition: 'transform var(--transition-base)',
+                                transition: 'transform 0.2s',
                             }}>
                                 ▼
                             </span>
-                        </motion.button>
+                        </button>
 
                         {expandedCategories[category.name] && (
-                            <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.3 }}
-                                style={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 'var(--spacing-xs)',
-                                }}
-                            >
+                            <div style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 'var(--spacing-xs)',
+                            }}>
                                 {category.components.map((component) => (
-                                    <motion.div
+                                    <div
                                         key={component.id}
                                         draggable
                                         onDragStart={(e) => onDragStart(e, component, category)}
-                                        whileHover={{ scale: 1.02, x: 4 }}
-                                        whileTap={{ scale: 0.98 }}
                                         style={{
-                                            padding: 'var(--spacing-sm) var(--spacing-md)',
-                                            background: 'rgba(255, 255, 255, 0.03)',
-                                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                                            padding: 'var(--spacing-sm)',
+                                            background: 'var(--color-bg-secondary)',
+                                            border: '1px solid var(--color-border)',
                                             borderRadius: 'var(--radius-sm)',
-                                            color: 'var(--text-secondary)',
+                                            color: 'var(--color-text-secondary)',
                                             cursor: 'grab',
                                             fontSize: 'var(--font-size-sm)',
-                                            transition: 'all var(--transition-base)',
-                                            position: 'relative',
-                                            overflow: 'hidden',
+                                            transition: 'all 0.2s',
                                         }}
                                         onMouseEnter={(e) => {
-                                            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                                            e.currentTarget.style.borderColor = category.color;
-                                            e.currentTarget.style.boxShadow = `0 0 15px ${category.color}40`;
+                                            e.currentTarget.style.background = 'var(--color-accent-light)';
+                                            e.currentTarget.style.borderColor = 'var(--color-accent-primary)';
+                                            e.currentTarget.style.color = 'var(--color-accent-primary)';
                                         }}
                                         onMouseLeave={(e) => {
-                                            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
-                                            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-                                            e.currentTarget.style.boxShadow = 'none';
+                                            e.currentTarget.style.background = 'var(--color-bg-secondary)';
+                                            e.currentTarget.style.borderColor = 'var(--color-border)';
+                                            e.currentTarget.style.color = 'var(--color-text-secondary)';
                                         }}
                                     >
                                         {component.label}
-                                    </motion.div>
+                                    </div>
                                 ))}
-                            </motion.div>
+                            </div>
                         )}
-                    </motion.div>
+                    </div>
                 ))}
             </div>
-
-            <div style={{
-                padding: 'var(--spacing-md)',
-                borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-                fontSize: 'var(--font-size-xs)',
-                color: 'var(--text-muted)',
-                textAlign: 'center',
-            }}>
-                Drag components to canvas
-            </div>
-        </motion.div>
+        </div>
     );
 };
 

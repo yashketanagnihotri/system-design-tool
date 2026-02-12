@@ -1,6 +1,5 @@
 import { toPng } from 'html-to-image';
 import { saveAs } from 'file-saver';
-import { motion } from 'framer-motion';
 
 const Toolbar = ({ onClear, onExportPNG, onExportJSON, onImportJSON, reactFlowInstance, onUndo, onRedo, canUndo, canRedo }) => {
     const handleExportPNG = async () => {
@@ -11,7 +10,7 @@ const Toolbar = ({ onClear, onExportPNG, onExportJSON, onImportJSON, reactFlowIn
 
         try {
             const dataUrl = await toPng(viewport, {
-                backgroundColor: '#0f0f23',
+                backgroundColor: '#f8f9fa',
                 width: viewport.offsetWidth,
                 height: viewport.offsetHeight,
             });
@@ -58,117 +57,89 @@ const Toolbar = ({ onClear, onExportPNG, onExportJSON, onImportJSON, reactFlowIn
     };
 
     return (
-        <motion.div
-            className="glass"
-            initial={{ y: -100 }}
-            animate={{ y: 0 }}
-            transition={{ type: 'spring', stiffness: 100 }}
+        <div
             style={{
-                height: '72px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                height: '64px',
+                background: 'white',
+                borderBottom: '1px solid var(--color-border)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '0 2rem',
-                position: 'relative',
-                zIndex: 10,
+                padding: '0 1.5rem',
+                boxShadow: 'var(--shadow-sm)',
             }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <motion.h1
+                <h1
                     style={{
-                        fontSize: '1.75rem',
+                        fontSize: '1.5rem',
                         fontWeight: 700,
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                         WebkitBackgroundClip: 'text',
                         WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
                         margin: 0,
-                        letterSpacing: '-0.02em',
                     }}
-                    whileHover={{ scale: 1.05 }}
                 >
                     ⚗️ The Ketone Foundry
-                </motion.h1>
-                <span style={{
-                    fontSize: '0.75rem',
-                    color: 'rgba(255, 255, 255, 0.5)',
-                    fontWeight: 500,
-                }}>
-                    Craft Your Architecture
-                </span>
+                </h1>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                <motion.button
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <button
                     onClick={onUndo}
                     className="btn btn-secondary"
                     disabled={!canUndo}
                     title="Undo (Cmd/Ctrl + Z)"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    style={{ opacity: canUndo ? 1 : 0.5 }}
                 >
                     ↶ Undo
-                </motion.button>
+                </button>
 
-                <motion.button
+                <button
                     onClick={onRedo}
                     className="btn btn-secondary"
                     disabled={!canRedo}
                     title="Redo (Cmd/Ctrl + Shift + Z)"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    style={{ opacity: canRedo ? 1 : 0.5 }}
                 >
                     ↷ Redo
-                </motion.button>
+                </button>
 
-                <div style={{ width: '1px', height: '24px', background: 'rgba(255, 255, 255, 0.1)' }} />
+                <div style={{ width: '1px', height: '24px', background: 'var(--color-border)' }} />
 
-                <motion.button
+                <button
                     onClick={handleImportJSON}
                     className="btn btn-secondary"
                     title="Import diagram from JSON"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
                 >
                     📥 Import
-                </motion.button>
+                </button>
 
-                <motion.button
+                <button
                     onClick={handleExportJSON}
                     className="btn btn-secondary"
                     title="Export diagram as JSON"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
                 >
                     💾 Save JSON
-                </motion.button>
+                </button>
 
-                <motion.button
+                <button
                     onClick={handleExportPNG}
                     className="btn btn-primary"
                     title="Export diagram as PNG"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
                 >
                     🖼️ Export PNG
-                </motion.button>
+                </button>
 
-                <div style={{ width: '1px', height: '24px', background: 'rgba(255, 255, 255, 0.1)' }} />
+                <div style={{ width: '1px', height: '24px', background: 'var(--color-border)' }} />
 
-                <motion.button
+                <button
                     onClick={onClear}
                     className="btn btn-secondary"
                     title="Clear canvas"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
                 >
                     🗑️ Clear
-                </motion.button>
+                </button>
             </div>
-        </motion.div>
+        </div>
     );
 };
 

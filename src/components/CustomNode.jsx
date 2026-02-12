@@ -1,6 +1,5 @@
 import { memo, useState } from 'react';
 import { Handle, Position, NodeResizer } from 'reactflow';
-import { motion } from 'framer-motion';
 
 const CustomNode = ({ data, id, selected }) => {
     const [name, setName] = useState(data.name || data.label);
@@ -47,21 +46,39 @@ const CustomNode = ({ data, id, selected }) => {
     };
 
     return (
-        <motion.div
-            className={`custom-node node-${data.category}`}
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-        >
+        <div className={`custom-node node-${data.category}`}>
             <NodeResizer
-                color="rgba(102, 126, 234, 0.5)"
+                color="#2563eb"
                 isVisible={selected}
                 minWidth={200}
                 minHeight={150}
             />
 
-            <Handle type="target" position={Position.Top} />
-            <Handle type="target" position={Position.Left} />
+            {/* All 4 connection handles */}
+            <Handle
+                type="target"
+                position={Position.Top}
+                id="top"
+                style={{ top: 0 }}
+            />
+            <Handle
+                type="target"
+                position={Position.Left}
+                id="left"
+                style={{ left: 0 }}
+            />
+            <Handle
+                type="source"
+                position={Position.Bottom}
+                id="bottom"
+                style={{ bottom: 0 }}
+            />
+            <Handle
+                type="source"
+                position={Position.Right}
+                id="right"
+                style={{ right: 0 }}
+            />
 
             <div className="custom-node-header">
                 <span className="custom-node-type">{data.type || data.category}</span>
@@ -87,14 +104,7 @@ const CustomNode = ({ data, id, selected }) => {
 
             <div className="custom-node-details">
                 {customProps.map((prop, index) => (
-                    <motion.div
-                        key={index}
-                        className="custom-node-detail custom-node-prop"
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 10 }}
-                        transition={{ duration: 0.2 }}
-                    >
+                    <div key={index} className="custom-node-detail custom-node-prop">
                         <input
                             type="text"
                             value={prop.key}
@@ -117,23 +127,18 @@ const CustomNode = ({ data, id, selected }) => {
                         >
                             ×
                         </button>
-                    </motion.div>
+                    </div>
                 ))}
 
-                <motion.button
+                <button
                     onClick={addProperty}
                     className="custom-node-add-prop"
                     title="Add property"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
                 >
                     + Add Property
-                </motion.button>
+                </button>
             </div>
-
-            <Handle type="source" position={Position.Bottom} />
-            <Handle type="source" position={Position.Right} />
-        </motion.div>
+        </div>
     );
 };
 

@@ -7,22 +7,16 @@ import ReactFlow, {
   Controls,
   MiniMap,
 } from 'reactflow';
-import { useHotkeys } from 'react-hotkeys-hook';
 import 'reactflow/dist/style.css';
 
 import CustomNode from './components/CustomNode';
-import CustomEdge from './components/CustomEdge';
 import ComponentSidebar from './components/ComponentSidebar';
 import Toolbar from './components/Toolbar';
-import AnimatedBackground from './components/AnimatedBackground';
+import LandingPage from './components/LandingPage';
 import { useUndoRedo } from './hooks/useUndoRedo';
 
 const nodeTypes = {
   custom: CustomNode,
-};
-
-const edgeTypes = {
-  custom: CustomEdge,
 };
 
 let id = 0;
@@ -30,6 +24,7 @@ const getId = () => `node_${id++}`;
 
 function App() {
   const reactFlowWrapper = useRef(null);
+  const [showLanding, setShowLanding] = useState(true);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
@@ -61,18 +56,24 @@ function App() {
   }, [redo, setNodes, setEdges]);
 
   // Keyboard shortcuts
-  useHotkeys('mod+z', (e) => {
-    e.preventDefault();
-    handleUndo();
-  }, [handleUndo]);
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedo();
+        } else {
+          handleUndo();
+        }
+      }
+    };
 
-  useHotkeys('mod+shift+z', (e) => {
-    e.preventDefault();
-    handleRedo();
-  }, [handleRedo]);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleUndo, handleRedo]);
 
   const onConnect = useCallback(
-    (params) => setEdges((eds) => addEdge({ ...params, type: 'custom' }, eds)),
+    (params) => setEdges((eds) => addEdge(params, eds)),
     [setEdges]
   );
 
@@ -162,10 +163,21 @@ function App() {
     }
   }, [setNodes, setEdges, handleNodeUpdate]);
 
-  return (
-    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-      <AnimatedBackground />
+  const handleNewProject = () => {
+    setShowLanding(false);
+  };
 
+  const handleImportProject = (flow) => {
+    onImportJSON(flow);
+    setShowLanding(false);
+  };
+
+  if (showLanding) {
+    return <LandingPage onNewProject={handleNewProject} onImportProject={handleImportProject} />;
+  }
+
+  return (
+    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Toolbar
         onClear={onClear}
         reactFlowInstance={reactFlowInstance}
@@ -176,7 +188,7 @@ function App() {
         canRedo={canRedo}
       />
 
-      <div style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative', zIndex: 1 }}>
+      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         <ComponentSidebar />
 
         <div style={{ flex: 1 }} ref={reactFlowWrapper}>
@@ -190,47 +202,31 @@ function App() {
             onDrop={onDrop}
             onDragOver={onDragOver}
             nodeTypes={nodeTypes}
-            edgeTypes={edgeTypes}
             snapToGrid={true}
             snapGrid={[20, 20]}
-            defaultEdgeOptions={{
-              type: 'custom',
-              animated: false,
-            }}
             fitView
             attributionPosition="bottom-left"
             nodesDraggable={true}
             nodesConnectable={true}
             elementsSelectable={true}
           >
-            <Controls
-              style={{
-                button: {
-                  background: 'var(--glass-bg-primary)',
-                  borderColor: 'var(--glass-border)',
-                }
-              }}
-            />
+            <Controls />
             <MiniMap
               nodeColor={(node) => {
                 const categoryColors = {
-                  compute: '#667eea',
-                  storage: '#43e97b',
-                  networking: '#f093fb',
-                  messaging: '#4facfe',
-                  caching: '#f5576c',
-                  security: '#764ba2',
-                  monitoring: '#00f2fe',
-                  external: '#667eea',
-                  other: '#667eea',
+                  compute: '#2563eb',
+                  storage: '#059669',
+                  networking: '#d97706',
+                  messaging: '#7c3aed',
+                  caching: '#db2777',
+                  security: '#dc2626',
+                  monitoring: '#0891b2',
+                  external: '#64748b',
+                  other: '#64748b',
                 };
-                return categoryColors[node.data?.category] || '#667eea';
+                return categoryColors[node.data?.category] || '#64748b';
               }}
-              maskColor="rgba(15, 15, 35, 0.8)"
-              style={{
-                background: 'var(--glass-bg-primary)',
-                border: '1px solid var(--glass-border)',
-              }}
+              maskColor="rgba(248, 249, 250, 0.8)"
             />
           </ReactFlow>
         </div>
